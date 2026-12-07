@@ -199,7 +199,11 @@ pub fn run_raw(args: &[String], cwd: Option<&Path>) -> CmdResult {
             ok: false,
             code: 127,
             stdout: String::new(),
-            stderr: "zlib CLI is not installed. Click 'Install / Check zlib' in Setup or install heartleo/zlib: `winget install --id heartleo.zlib --exact` (Windows), `brew install heartleo/tap/zlib-cli` (macOS), or `curl -fsSL https://raw.githubusercontent.com/heartleo/zlib/main/install.sh | ZLIB_INSTALL_DIR=\"$HOME/.local/bin\" sh` (Linux).".to_string(),
+            stderr: crate::i18n::tr(
+                "zlib CLI is not installed. Click 'Install / Check zlib' in Setup or install heartleo/zlib: `winget install --id heartleo.zlib --exact` (Windows), `brew install heartleo/tap/zlib-cli` (macOS), or `curl -fsSL https://raw.githubusercontent.com/heartleo/zlib/main/install.sh | ZLIB_INSTALL_DIR=\"$HOME/.local/bin\" sh` (Linux).",
+                "尚未安装 zlib 命令行工具。请在「设置」页面点击「安装 / 检查命令行工具」，或手动安装 heartleo/zlib：Windows 用 `winget install --id heartleo.zlib --exact`，macOS 用 `brew install heartleo/tap/zlib-cli`，Linux 用 `curl -fsSL https://raw.githubusercontent.com/heartleo/zlib/main/install.sh | ZLIB_INSTALL_DIR=\"$HOME/.local/bin\" sh`。",
+            )
+            .to_string(),
             data: None,
         };
     };
@@ -235,7 +239,11 @@ pub fn install_zlib() -> CmdResult {
             ok: false,
             code: 127,
             stdout: String::new(),
-            stderr: "winget is not available. Download zlib from https://github.com/heartleo/zlib/releases/latest".to_string(),
+            stderr: crate::i18n::tr(
+                "winget is not available. Download zlib from https://github.com/heartleo/zlib/releases/latest",
+                "系统上没有可用的 winget。请从 https://github.com/heartleo/zlib/releases/latest 下载 zlib。",
+            )
+            .to_string(),
             data: None,
         };
     }
@@ -250,7 +258,11 @@ pub fn install_zlib() -> CmdResult {
             ok: false,
             code: 127,
             stdout: String::new(),
-            stderr: "Homebrew not found. Run: curl -fsSL https://raw.githubusercontent.com/heartleo/zlib/main/install.sh | sh".to_string(),
+            stderr: crate::i18n::tr(
+                "Homebrew not found. Run: curl -fsSL https://raw.githubusercontent.com/heartleo/zlib/main/install.sh | sh",
+                "未找到 Homebrew。请运行：curl -fsSL https://raw.githubusercontent.com/heartleo/zlib/main/install.sh | sh",
+            )
+            .to_string(),
             data: None,
         };
     }
@@ -262,7 +274,11 @@ pub fn install_zlib() -> CmdResult {
                 ok: false,
                 code: 127,
                 stdout: String::new(),
-                stderr: "curl is required to install zlib CLI. Install curl or download zlib from https://github.com/heartleo/zlib/releases/latest".to_string(),
+                stderr: crate::i18n::tr(
+                    "curl is required to install zlib CLI. Install curl or download zlib from https://github.com/heartleo/zlib/releases/latest",
+                    "安装 zlib 命令行需要 curl。请先安装 curl，或从 https://github.com/heartleo/zlib/releases/latest 下载 zlib。",
+                )
+                .to_string(),
                 data: None,
             };
         }
@@ -276,7 +292,11 @@ pub fn install_zlib() -> CmdResult {
             ok: false,
             code: 1,
             stdout: String::new(),
-            stderr: "Unsupported OS for automatic install.".to_string(),
+            stderr: crate::i18n::tr(
+                "Unsupported OS for automatic install.",
+                "当前操作系统不支持自动安装。",
+            )
+            .to_string(),
             data: None,
         }
     }
@@ -289,7 +309,7 @@ pub fn run_terminal_command(command_line: &str, cwd: Option<&Path>) -> CmdResult
             ok: false,
             code: 1,
             stdout: String::new(),
-            stderr: "Empty command.".to_string(),
+            stderr: crate::i18n::tr("Empty command.", "命令为空。").to_string(),
             data: None,
         };
     }
@@ -322,7 +342,8 @@ pub fn run_terminal_command(command_line: &str, cwd: Option<&Path>) -> CmdResult
             ok: false,
             code: 127,
             stdout: String::new(),
-            stderr: format!("{pm} not found on this system."),
+            stderr: crate::i18n::tr("{pm} not found on this system.", "系统上未找到 {pm}。")
+                .replace("{pm}", pm),
             data: None,
         };
     }
@@ -331,7 +352,11 @@ pub fn run_terminal_command(command_line: &str, cwd: Option<&Path>) -> CmdResult
             ok: false,
             code: 1,
             stdout: String::new(),
-            stderr: "`zlib tui` requires an interactive terminal window. Use Fazelib's Catalog & Terminal commands here instead.".to_string(),
+            stderr: crate::i18n::tr(
+                "`zlib tui` requires an interactive terminal window. Use Fazelib's Catalog & Terminal commands here instead.",
+                "`zlib tui` 需要独立的交互式终端窗口。请改用 Fazelib 的「书城」与「终端」命令。",
+            )
+            .to_string(),
             data: None,
         };
     }

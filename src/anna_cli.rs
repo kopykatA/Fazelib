@@ -124,7 +124,11 @@ pub fn run_raw(args: &[String], cwd: Option<&Path>) -> CmdResult {
             ok: false,
             code: 127,
             stdout: String::new(),
-            stderr: "anna CLI is not installed. Click 'Install Anna CLI' in Setup.".to_string(),
+            stderr: crate::i18n::tr(
+                "anna CLI is not installed. Click 'Install Anna CLI' in Setup.",
+                "尚未安装 anna 命令行工具。请在「设置」页面点击「安装 / 检查命令行工具」。",
+            )
+            .to_string(),
             data: None,
         };
     };
@@ -464,9 +468,13 @@ where
     let mut last_err = String::new();
 
     if source_indices.is_empty() {
-        on_status(format!(
-            "Grabbing \"{title}\" from Anna's Archive — it will be ready in a while..."
-        ));
+        on_status(
+            crate::i18n::tr(
+                "Grabbing \"{title}\" from Anna's Archive — it will be ready in a while...",
+                "正在从安娜的档案获取《{title}》——稍后即可就绪…",
+            )
+            .replace("{title}", title),
+        );
         let args = build_dl_args(None);
         let res = run_json(&args, Some(lib_dir));
         if res.ok {
@@ -490,7 +498,7 @@ where
             res.stderr
         };
         return Err(if last_err.is_empty() {
-            "Anna's Archive download failed".to_string()
+            crate::i18n::tr("Anna's Archive download failed", "安娜的档案下载失败").to_string()
         } else {
             last_err
         });
@@ -498,10 +506,16 @@ where
 
     let max_tries = source_indices.len().min(5);
     for (attempt, (idx, label)) in source_indices.into_iter().take(max_tries).enumerate() {
-        on_status(format!(
-            "Grabbing \"{title}\" from Anna's Archive (source {}/{max_tries}: {label}) — it will be ready in a while...",
-            attempt + 1
-        ));
+        on_status(
+            crate::i18n::tr(
+                "Grabbing \"{title}\" from Anna's Archive (source {}/{max_tries}: {label}) — it will be ready in a while...",
+                "正在从安娜的档案获取《{title}》（镜像源 {}/{max_tries}：{label}）——稍后即可就绪…",
+            )
+            .replace("{title}", title)
+            .replace("{max_tries}", &max_tries.to_string())
+            .replace("{label}", &label)
+            .replace("{}", &(attempt + 1).to_string()),
+        );
         let args = build_dl_args(Some(idx));
         let res = run_json(&args, Some(lib_dir));
         if res.ok {
@@ -527,7 +541,8 @@ where
     }
 
     Err(if last_err.is_empty() {
-        "All Anna's Archive sources failed".to_string()
+        crate::i18n::tr("All Anna's Archive sources failed", "安娜的档案所有镜像源均下载失败")
+            .to_string()
     } else {
         last_err
     })

@@ -135,7 +135,15 @@ fn handle_request(mut req: Request, state: &StateManager, downloads: &Arc<Downlo
         (Method::Get, "/api/catalog/search") => {
             let q = qs.get("q").cloned().unwrap_or_default();
             if q.is_empty() {
-                respond_json(req, 200, &json!({"ok": false, "stderr": "Missing query", "books": []}));
+                respond_json(
+                    req,
+                    200,
+                    &json!({
+                        "ok": false,
+                        "stderr": crate::i18n::tr("Missing query", "缺少搜索关键词"),
+                        "books": []
+                    }),
+                );
                 return;
             }
             let count = qs.get("count").cloned().unwrap_or_else(|| "20".into());
@@ -273,7 +281,15 @@ fn handle_request(mut req: Request, state: &StateManager, downloads: &Arc<Downlo
         (Method::Get, "/api/zlib/search") => {
             let q = qs.get("q").cloned().unwrap_or_default();
             if q.is_empty() {
-                respond_json(req, 200, &json!({"ok": false, "stderr": "Missing query", "data": []}));
+                respond_json(
+                    req,
+                    200,
+                    &json!({
+                        "ok": false,
+                        "stderr": crate::i18n::tr("Missing query", "缺少搜索关键词"),
+                        "data": []
+                    }),
+                );
                 return;
             }
             let count = qs.get("count").cloned().unwrap_or_else(|| "24".into());
@@ -313,7 +329,11 @@ fn handle_request(mut req: Request, state: &StateManager, downloads: &Arc<Downlo
                 .unwrap_or_else(|| "most-popular".into());
             let valid = ["favorites", "recommended", "most-popular", "history"];
             if !valid.contains(&category.as_str()) {
-                respond_json(req, 400, &json!({"ok": false, "stderr": "Invalid category"}));
+                respond_json(
+                    req,
+                    400,
+                    &json!({"ok": false, "stderr": crate::i18n::tr("Invalid category", "无效的分类")}),
+                );
                 return;
             }
             let mut args = vec![category.clone()];
@@ -354,7 +374,7 @@ fn handle_request(mut req: Request, state: &StateManager, downloads: &Arc<Downlo
                     }
                 }
             }
-            respond_text(req, 404, "Book not found");
+            respond_text(req, 404, crate::i18n::tr("Book not found", "未找到该图书"));
         }
         (Method::Post, "/api/zlib/install") => {
             let _ = read_json_body(&mut req);
@@ -374,7 +394,14 @@ fn handle_request(mut req: Request, state: &StateManager, downloads: &Arc<Downlo
             let title = body.get("title").and_then(|v| v.as_str()).unwrap_or("Book").trim().to_string();
             let format = body.get("format").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
             if md5.is_empty() {
-                respond_json(req, 400, &json!({"ok": false, "stderr": "Missing book md5/id"}));
+                respond_json(
+                    req,
+                    400,
+                    &json!({
+                        "ok": false,
+                        "stderr": crate::i18n::tr("Missing book md5/id", "缺少图书 MD5/ID")
+                    }),
+                );
                 return;
             }
             let lib_dir = state.get_library_dir();
@@ -382,7 +409,11 @@ fn handle_request(mut req: Request, state: &StateManager, downloads: &Arc<Downlo
                 md5.clone(),
                 title.clone(),
                 "anna".to_string(),
-                format!("Grabbing \"{title}\" from Anna's Archive — it will be ready in a while..."),
+                crate::i18n::tr(
+                    "Grabbing \"{title}\" from Anna's Archive — it will be ready in a while...",
+                    "正在从安娜的档案获取《{title}》——稍后即可就绪…",
+                )
+                .replace("{title}", &title),
             );
             let job_id = job.id;
             let dl_mgr = Arc::clone(downloads);
@@ -399,14 +430,23 @@ fn handle_request(mut req: Request, state: &StateManager, downloads: &Arc<Downlo
                         dl_mgr.finish_job(
                             job_id,
                             true,
-                            format!("\"{fname}\" from Anna's Archive is ready in your Library!"),
+                            crate::i18n::tr(
+                                "\"{fname}\" from Anna's Archive is ready in your Library!",
+                                "《{fname}》已从安娜的档案下载完成，保存在你的书库中！",
+                            )
+                            .replace("{fname}", fname),
                         );
                     }
                     Err(err) => {
                         dl_mgr.finish_job(
                             job_id,
                             false,
-                            format!("Anna's Archive failed for \"{title}\": {err}"),
+                            crate::i18n::tr(
+                                "Anna's Archive failed for \"{title}\": {err}",
+                                "安娜的档案下载《{title}》失败：{err}",
+                            )
+                            .replace("{title}", &title)
+                            .replace("{err}", &err),
                         );
                     }
                 }
@@ -426,7 +466,14 @@ fn handle_request(mut req: Request, state: &StateManager, downloads: &Arc<Downlo
                 .map(|e| e.to_ascii_lowercase())
                 .unwrap_or_default();
             if !SUPPORTED_EXTS.contains(&ext_lower.as_str()) {
-                respond_json(req, 400, &json!({"ok": false, "error": "Unsupported e-book format"}));
+                respond_json(
+                    req,
+                    400,
+                    &json!({
+                        "ok": false,
+                        "error": crate::i18n::tr("Unsupported e-book format", "不支持的电子书格式")
+                    }),
+                );
                 return;
             }
             let mut bytes = Vec::new();
@@ -489,7 +536,11 @@ fn handle_request(mut req: Request, state: &StateManager, downloads: &Arc<Downlo
             let body = read_json_body(&mut req);
             let book_id = body.get("id").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
             if book_id.is_empty() {
-                respond_json(req, 400, &json!({"ok": false, "stderr": "Missing book id"}));
+                respond_json(
+                    req,
+                    400,
+                    &json!({"ok": false, "stderr": crate::i18n::tr("Missing book id", "缺少图书 ID")}),
+                );
                 return;
             }
             let lib_dir = state.get_library_dir();
@@ -577,12 +628,22 @@ fn handle_request(mut req: Request, state: &StateManager, downloads: &Arc<Downlo
                     }
                 }
             }
-            respond_json(req, 404, &json!({"ok": false, "error": "Book not found"}));
+            respond_json(
+                req,
+                404,
+                &json!({"ok": false, "error": crate::i18n::tr("Book not found", "未找到该图书")}),
+            );
         }
         (Method::Post, "/api/state/reader") => {
             let body = read_json_body(&mut req);
             let prefs = state.update_reader(body);
             respond_json(req, 200, &json!({"ok": true, "reader": prefs}));
+        }
+        (Method::Post, "/api/state/language") => {
+            let body = read_json_body(&mut req);
+            let language = body.get("language").and_then(|v| v.as_str()).unwrap_or("en");
+            let prefs = state.set_language(language);
+            respond_json(req, 200, &json!({"ok": true, "language": prefs.language, "reader": prefs}));
         }
         (Method::Post, "/api/state/languages") => {
             let body = read_json_body(&mut req);

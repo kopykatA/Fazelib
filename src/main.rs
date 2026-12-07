@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod anna_cli;
+mod i18n;
 mod installer;
 mod server;
 mod state;

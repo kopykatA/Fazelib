@@ -15,25 +15,28 @@
         <span class="brand-ver">v1.0</span>
       </div>
 
-      <nav class="nav-links" aria-label="Main Navigation">
-        <button class="nav-btn active" data-view="library">LIBRARY</button>
-        <button class="nav-btn" data-view="catalog">CATALOG</button>
-        <button class="nav-btn" data-view="terminal">TERMINAL</button>
-        <button class="nav-btn" data-view="reader" id="nav-reader-btn">READER</button>
-        <button class="nav-btn" data-view="setup">SETUP</button>
+      <nav class="nav-links" data-i18n-aria="nav.aria">
+        <button class="nav-btn active" data-view="library" data-i18n="nav.library">LIBRARY</button>
+        <button class="nav-btn" data-view="catalog" data-i18n="nav.catalog">CATALOG</button>
+        <button class="nav-btn" data-view="terminal" data-i18n="nav.terminal">TERMINAL</button>
+        <button class="nav-btn" data-view="reader" id="nav-reader-btn" data-i18n="nav.reader">READER</button>
+        <button class="nav-btn" data-view="setup" data-i18n="nav.setup">SETUP</button>
       </nav>
 
       <div class="topbar-actions">
-        <button class="pill-btn" id="btn-account-status" title="Z-Library Account">
+        <button class="pill-btn" id="btn-account-status" data-i18n-title="topbar.account" title="Z-Library Account">
           <span class="dot offline" id="status-dot"></span>
-          <span id="status-label">CHECKING...</span>
+          <span id="status-label" data-i18n="status.checking">CHECKING...</span>
         </button>
-        <button class="icon-btn" id="btn-open-folder" title="Open Library Folder">
+        <button class="pill-btn" id="btn-lang-toggle" data-i18n-title="lang.title" title="Interface Language">
+          <span id="lang-toggle-label">中文</span>
+        </button>
+        <button class="icon-btn" id="btn-open-folder" data-i18n-title="topbar.openFolder" title="Open Library Folder">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
           </svg>
         </button>
-        <button class="icon-btn" id="btn-quick-install" title="Install & Create Desktop Shortcut">
+        <button class="icon-btn" id="btn-quick-install" data-i18n-title="topbar.quickInstall" title="Install & Create Desktop Shortcut">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
           </svg>
@@ -44,15 +47,15 @@
     <!-- VIEW: LIBRARY -->
     <main class="view active" id="view-library">
       <section class="hero">
-        <h1 class="hero-title">LIBRARY</h1>
+        <h1 class="hero-title" data-i18n="library.title">LIBRARY</h1>
         <div class="hero-right">
           <div class="search-underline">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>
             </svg>
-            <input type="text" id="library-search" placeholder="SEARCH YOUR SHELF" />
+            <input type="text" id="library-search" data-i18n-ph="library.searchPh" placeholder="SEARCH YOUR SHELF" />
           </div>
-          <p class="hero-blurb">
+          <p class="hero-blurb" data-i18n="library.blurb">
             Your cozy, streamlined reading sanctuary. Downloaded books and local imports live here—click any cover to open it straight inside Fazelib's built-in reader.
           </p>
         </div>
@@ -60,24 +63,24 @@
 
       <section class="filter-bar">
         <div class="filter-tabs" id="library-tabs">
-          <button class="tab-btn active" data-ext="ALL">ALL BOOKS</button>
+          <button class="tab-btn active" data-ext="ALL" data-i18n="library.tab.all">ALL BOOKS</button>
           <button class="tab-btn" data-ext="EPUB">EPUB</button>
           <button class="tab-btn" data-ext="PDF">PDF</button>
           <button class="tab-btn" data-ext="MOBI">MOBI / AZW3</button>
-          <button class="tab-btn" data-ext="READING">IN PROGRESS</button>
+          <button class="tab-btn" data-ext="READING" data-i18n="library.tab.reading">IN PROGRESS</button>
         </div>
         <div class="filter-actions">
-          <button class="ghost-btn" id="btn-change-dir">FOLDER</button>
-          <button class="cta-btn" id="btn-import-books">+ IMPORT BOOKS</button>
+          <button class="ghost-btn" id="btn-change-dir" data-i18n="library.action.folder">FOLDER</button>
+          <button class="cta-btn" id="btn-import-books" data-i18n="library.action.import">+ IMPORT BOOKS</button>
         </div>
       </section>
 
       <div class="meta-strip">
-        <span id="library-path-label">Library: ...</span>
-        <span id="library-count-label">0 books</span>
+        <span id="library-path-label" data-i18n="library.pathLabel" data-i18n-vars='{"path":"..."}'>Library: ...</span>
+        <span id="library-count-label" data-i18n="library.countLabel" data-i18n-vars='{"n":0}'>0 books</span>
       </div>
 
-      <div class="drop-banner hidden" id="library-dropzone">
+      <div class="drop-banner hidden" id="library-dropzone" data-i18n="library.dropzone">
         DROP E-BOOKS HERE TO ADD TO YOUR LIBRARY (.EPUB, .PDF, .MOBI, .AZW3, .FB2, .CBZ)
       </div>
 
@@ -87,16 +90,16 @@
     <!-- VIEW: CATALOG (Z-Library Search & Browse) -->
     <main class="view" id="view-catalog">
       <section class="hero">
-        <h1 class="hero-title">CATALOG</h1>
+        <h1 class="hero-title" data-i18n="catalog.title">CATALOG</h1>
         <div class="hero-right">
           <form class="search-underline" id="catalog-search-form">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>
             </svg>
-            <input type="text" id="catalog-search-input" placeholder="SEARCH TITLE, AUTHOR, OR ISBN..." />
-            <button type="submit" class="inline-go">GO</button>
+            <input type="text" id="catalog-search-input" data-i18n-ph="catalog.searchPh" placeholder="SEARCH TITLE, AUTHOR, OR ISBN..." />
+            <button type="submit" class="inline-go" data-i18n="common.go">GO</button>
           </form>
-          <p class="hero-blurb">
+          <p class="hero-blurb" data-i18n-html="catalog.blurb">
             Powered by <code>heartleo/zlib</code> &amp; <code>meurz/annas-archive-cli</code>. Every search queries both libraries and lets you download straight to your shelf.
           </p>
         </div>
@@ -104,25 +107,25 @@
 
       <section class="filter-bar">
         <div class="filter-tabs" id="catalog-tabs">
-          <button class="tab-btn active" data-mode="search">ALL SOURCES</button>
-          <button class="tab-btn" data-mode="only-zlib">Z-LIBRARY</button>
-          <button class="tab-btn" data-mode="only-anna">ANNA'S ARCHIVE</button>
-          <button class="tab-btn" data-mode="most-popular">MOST POPULAR</button>
-          <button class="tab-btn" data-mode="recommended">RECOMMENDED</button>
-          <button class="tab-btn" data-mode="favorites">FAVORITES</button>
-          <button class="tab-btn" data-mode="history">HISTORY</button>
+          <button class="tab-btn active" data-mode="search" data-i18n="catalog.tab.allSources">ALL SOURCES</button>
+          <button class="tab-btn" data-mode="only-zlib" data-i18n="catalog.tab.zlib">Z-LIBRARY</button>
+          <button class="tab-btn" data-mode="only-anna" data-i18n="catalog.tab.anna">ANNA'S ARCHIVE</button>
+          <button class="tab-btn" data-mode="most-popular" data-i18n="catalog.tab.popular">MOST POPULAR</button>
+          <button class="tab-btn" data-mode="recommended" data-i18n="catalog.tab.recommended">RECOMMENDED</button>
+          <button class="tab-btn" data-mode="favorites" data-i18n="catalog.tab.favorites">FAVORITES</button>
+          <button class="tab-btn" data-mode="history" data-i18n="catalog.tab.history">HISTORY</button>
         </div>
         <div class="filter-actions">
-          <button class="cta-btn" id="btn-toggle-filters">Filters &gt;</button>
+          <button class="cta-btn" id="btn-toggle-filters"><span data-i18n="common.filters">Filters</span> &gt;</button>
         </div>
       </section>
 
       <div class="jobs-bar hidden" id="download-jobs-bar"></div>
 
-      <section class="lang-bar" aria-label="Preferred Languages">
-        <span class="lang-label">PREFERRED LANGUAGES:</span>
+      <section class="lang-bar" data-i18n-aria="catalog.langLabel" aria-label="Preferred Languages">
+        <span class="lang-label" data-i18n="catalog.langLabel">PREFERRED LANGUAGES:</span>
         <div class="lang-pills" id="preferred-lang-pills">
-          <button type="button" class="lang-pill active" data-lang="">ALL</button>
+          <button type="button" class="lang-pill active" data-lang="" data-i18n="catalog.langAll">ALL</button>
           <button type="button" class="lang-pill" data-lang="english">ENGLISH</button>
           <button type="button" class="lang-pill" data-lang="greek">GREEK</button>
           <button type="button" class="lang-pill" data-lang="spanish">SPANISH</button>
@@ -135,14 +138,14 @@
           <button type="button" class="lang-pill" data-lang="portuguese">PORTUGUESE</button>
           <button type="button" class="lang-pill" data-lang="arabic">ARABIC</button>
         </div>
-        <input type="text" id="filter-lang" class="lang-custom-input" placeholder="+ custom (e.g. dutch)" />
+        <input type="text" id="filter-lang" class="lang-custom-input" data-i18n-ph="catalog.langCustomPh" placeholder="+ custom (e.g. dutch)" />
       </section>
 
       <section class="filters-drawer hidden" id="catalog-filters">
         <label>
-          <span>FORMAT</span>
+          <span data-i18n="catalog.filter.format">FORMAT</span>
           <select id="filter-ext">
-            <option value="">Any format</option>
+            <option value="" data-i18n="catalog.filter.anyFormat">Any format</option>
             <option value="epub">EPUB</option>
             <option value="pdf">PDF</option>
             <option value="mobi">MOBI</option>
@@ -151,39 +154,39 @@
           </select>
         </label>
         <label>
-          <span>SORT BY</span>
+          <span data-i18n="catalog.filter.sortBy">SORT BY</span>
           <select id="filter-order">
-            <option value="">Default</option>
-            <option value="popular">Popular</option>
-            <option value="bestmatch">Best Match</option>
-            <option value="date">Newest</option>
-            <option value="year">Year</option>
-            <option value="filesize">Size (Largest)</option>
-            <option value="filesizeA">Size (Smallest)</option>
+            <option value="" data-i18n="catalog.filter.default">Default</option>
+            <option value="popular" data-i18n="catalog.filter.popular">Popular</option>
+            <option value="bestmatch" data-i18n="catalog.filter.bestMatch">Best Match</option>
+            <option value="date" data-i18n="catalog.filter.newest">Newest</option>
+            <option value="year" data-i18n="catalog.filter.year">Year</option>
+            <option value="filesize" data-i18n="catalog.filter.sizeLargest">Size (Largest)</option>
+            <option value="filesizeA" data-i18n="catalog.filter.sizeSmallest">Size (Smallest)</option>
           </select>
         </label>
         <label>
-          <span>YEAR FROM</span>
+          <span data-i18n="catalog.filter.yearFrom">YEAR FROM</span>
           <input type="number" id="filter-from-year" placeholder="1990" />
         </label>
         <label>
-          <span>YEAR TO</span>
+          <span data-i18n="catalog.filter.yearTo">YEAR TO</span>
           <input type="number" id="filter-to-year" placeholder="2026" />
         </label>
         <label class="checkbox-label">
           <input type="checkbox" id="filter-exact" />
-          <span>EXACT MATCH</span>
+          <span data-i18n="catalog.filter.exact">EXACT MATCH</span>
         </label>
       </section>
 
       <div class="auth-banner hidden" id="catalog-auth-banner">
         <div>
-          <strong>Z-Library session not active.</strong>
-          <span>Run <code>zlib doctor</code> to find a working mirror and sign in to search &amp; download.</span>
+          <strong data-i18n="catalog.auth.title">Z-Library session not active.</strong>
+          <span data-i18n-html="catalog.auth.body">Run <code>zlib doctor</code> to find a working mirror and sign in to search &amp; download.</span>
         </div>
         <div class="banner-actions">
-          <button class="ghost-btn" id="btn-banner-doctor">RUN DOCTOR</button>
-          <button class="cta-btn" id="btn-banner-login">SIGN IN</button>
+          <button class="ghost-btn" id="btn-banner-doctor" data-i18n="catalog.auth.doctor">RUN DOCTOR</button>
+          <button class="cta-btn" id="btn-banner-login" data-i18n="catalog.auth.signIn">SIGN IN</button>
         </div>
       </div>
 
@@ -193,9 +196,9 @@
     <!-- VIEW: TERMINAL (heartleo/zlib CLI Runner) -->
     <main class="view" id="view-terminal">
       <section class="hero compact">
-        <h1 class="hero-title">TERMINAL</h1>
+        <h1 class="hero-title" data-i18n="terminal.title">TERMINAL</h1>
         <div class="hero-right">
-          <p class="hero-blurb">
+          <p class="hero-blurb" data-i18n-html="terminal.blurb">
             Full <code>heartleo/zlib</code> CLI access inside Fazelib. Run <code>doctor</code>, <code>profile</code>, <code>config</code>, <code>meta</code>, <code>kindle</code>, or install/update <code>zlib</code> with one click.
           </p>
         </div>
@@ -207,65 +210,65 @@
         <button class="preset-btn" data-cmd="config">zlib config</button>
         <button class="preset-btn" data-cmd="anna doctor">anna doctor</button>
         <button class="preset-btn" data-cmd="anna --version">anna --version</button>
-        <button class="preset-btn accent" id="terminal-install-preset" data-cmd="install-zlib">install zlib CLI</button>
+        <button class="preset-btn accent" id="terminal-install-preset" data-cmd="install-zlib" data-i18n="terminal.installZlib">install zlib CLI</button>
       </section>
 
       <form class="terminal-input-row" id="terminal-form">
         <span class="prompt-prefix">zlib &gt;</span>
-        <input type="text" id="terminal-cmd" placeholder="Type any zlib command, e.g. search &quot;dune&quot; --ext epub" autocomplete="off" />
-        <button type="submit" class="cta-btn">RUN</button>
+        <input type="text" id="terminal-cmd" data-i18n-ph="terminal.cmdPh" placeholder="Type any zlib command, e.g. search &quot;dune&quot; --ext epub" autocomplete="off" />
+        <button type="submit" class="cta-btn" data-i18n="common.run">RUN</button>
       </form>
 
-      <pre class="terminal-output" id="terminal-output">Ready. Click a preset above or type any `zlib` command.</pre>
+      <pre class="terminal-output" id="terminal-output" data-i18n="terminal.ready">Ready. Click a preset above or type any `zlib` command.</pre>
     </main>
 
     <!-- VIEW: READER (foliate-js) -->
     <main class="view reader-view" id="view-reader">
       <div class="reader-toolbar">
         <div class="reader-left">
-          <button class="ghost-btn" id="btn-reader-back">&larr; LIBRARY</button>
-          <button class="ghost-btn" id="btn-reader-toc">TOC</button>
-          <span class="reader-book-title" id="reader-book-title">No book open</span>
+          <button class="ghost-btn" id="btn-reader-back" data-i18n="reader.back">&larr; LIBRARY</button>
+          <button class="ghost-btn" id="btn-reader-toc" data-i18n="reader.toc">TOC</button>
+          <span class="reader-book-title" id="reader-book-title" data-i18n="reader.noBook">No book open</span>
         </div>
         <div class="reader-controls">
-          <button class="ghost-btn" id="btn-font-dec" title="Decrease Font">A-</button>
-          <button class="ghost-btn" id="btn-font-inc" title="Increase Font">A+</button>
-          <select id="reader-theme-select" title="Reader Theme">
-            <option value="cozy-dark">Cozy Dark</option>
-            <option value="warm-sepia">Warm Paper</option>
-            <option value="crisp-light">Crisp Light</option>
+          <button class="ghost-btn" id="btn-font-dec" data-i18n-title="reader.fontDec" title="Decrease Font">A-</button>
+          <button class="ghost-btn" id="btn-font-inc" data-i18n-title="reader.fontInc" title="Increase Font">A+</button>
+          <select id="reader-theme-select" data-i18n-title="reader.theme" title="Reader Theme">
+            <option value="cozy-dark" data-i18n="reader.theme.cozyDark">Cozy Dark</option>
+            <option value="warm-sepia" data-i18n="reader.theme.warmPaper">Warm Paper</option>
+            <option value="crisp-light" data-i18n="reader.theme.crispLight">Crisp Light</option>
           </select>
-          <button class="ghost-btn" id="btn-reader-flow">PAGINATED</button>
+          <button class="ghost-btn" id="btn-reader-flow" data-i18n="reader.flowPaginated">PAGINATED</button>
         </div>
       </div>
 
       <div class="reader-stage">
         <aside class="toc-drawer hidden" id="reader-toc-drawer">
-          <div class="toc-header">TABLE OF CONTENTS</div>
+          <div class="toc-header" data-i18n="reader.tocHeader">TABLE OF CONTENTS</div>
           <ul id="reader-toc-list"></ul>
         </aside>
         <div class="reader-empty" id="reader-empty">
-          <h2>NO BOOK OPEN</h2>
-          <p>Select a book from your <strong>Library</strong> or download one from the <strong>Catalog</strong> to start reading.</p>
-          <button class="cta-btn" data-nav="library">GO TO LIBRARY</button>
+          <h2 data-i18n="reader.empty.title">NO BOOK OPEN</h2>
+          <p data-i18n-html="reader.empty.body">Select a book from your <strong>Library</strong> or download one from the <strong>Catalog</strong> to start reading.</p>
+          <button class="cta-btn" data-nav="library" data-i18n="reader.empty.cta">GO TO LIBRARY</button>
         </div>
         <div id="reader-mount" class="reader-mount hidden"></div>
       </div>
 
       <div class="reader-footer">
-        <button class="ghost-btn" id="btn-prev-page">&lsaquo; PREV</button>
+        <button class="ghost-btn" id="btn-prev-page" data-i18n="reader.prev">&lsaquo; PREV</button>
         <input type="range" id="reader-progress" min="0" max="1" step="0.001" value="0" />
         <span id="reader-progress-label">0%</span>
-        <button class="ghost-btn" id="btn-next-page">NEXT &rsaquo;</button>
+        <button class="ghost-btn" id="btn-next-page" data-i18n="reader.next">NEXT &rsaquo;</button>
       </div>
     </main>
 
     <!-- VIEW: SETUP & CREDITS -->
     <main class="view" id="view-setup">
       <section class="hero compact">
-        <h1 class="hero-title">SETUP</h1>
+        <h1 class="hero-title" data-i18n="setup.title">SETUP</h1>
         <div class="hero-right">
-          <p class="hero-blurb">
+          <p class="hero-blurb" data-i18n-html="setup.blurb">
             Install Fazelib to your system, create a Desktop shortcut, manage <code>heartleo/zlib</code>, and review open-source attributions.
           </p>
         </div>
@@ -273,29 +276,39 @@
 
       <div class="setup-grid">
         <article class="setup-card">
-          <h3>PORTABLE INSTALLER &amp; SHORTCUT</h3>
-          <p id="setup-installer-desc">Installs Fazelib locally, ensures <code>heartleo/zlib</code> and <code>anna</code> CLIs are installed, and creates a desktop/application launcher shortcut.</p>
-          <div class="setup-status" id="installer-status-box">Checking installation status...</div>
+          <h3 data-i18n="setup.installer.title">PORTABLE INSTALLER &amp; SHORTCUT</h3>
+          <p id="setup-installer-desc" data-i18n-html="setup.installer.desc">Installs Fazelib locally, ensures <code>heartleo/zlib</code> and <code>anna</code> CLIs are installed, and creates a desktop/application launcher shortcut.</p>
+          <div class="setup-status" id="installer-status-box" data-i18n="setup.installer.checking">Checking installation status...</div>
           <div class="card-actions">
-            <button class="cta-btn" id="btn-run-installer">INSTALL &amp; CREATE SHORTCUT</button>
-            <button class="ghost-btn" id="btn-install-zlib-only">INSTALL / CHECK CLIS</button>
+            <button class="cta-btn" id="btn-run-installer" data-i18n="setup.installer.run">INSTALL &amp; CREATE SHORTCUT</button>
+            <button class="ghost-btn" id="btn-install-zlib-only" data-i18n="setup.installer.checkClis">INSTALL / CHECK CLIS</button>
           </div>
           <pre class="mini-log hidden" id="installer-log"></pre>
         </article>
 
+        <article class="setup-card" id="language-card">
+          <h3 data-i18n="lang.title">INTERFACE LANGUAGE</h3>
+          <p data-i18n="lang.desc">Choose Fazelib's interface language. Changes apply instantly and are remembered on next launch.</p>
+          <div class="locale-options" id="locale-options">
+            <button type="button" class="locale-btn" data-locale-option="en" data-i18n="lang.en">English</button>
+            <button type="button" class="locale-btn" data-locale-option="zh-CN" data-i18n="lang.zhCN">简体中文</button>
+          </div>
+          <div class="setup-status" id="locale-status"></div>
+        </article>
+
         <article class="setup-card">
-          <h3>CLI INSTALLATION ORDERS</h3>
-          <p id="setup-cli-desc">Fazelib wraps the official <code>heartleo/zlib</code> and <code>meurz/annas-archive-cli</code> CLIs. You can install or update them anytime via your terminal:</p>
+          <h3 data-i18n="setup.cli.title">CLI INSTALLATION ORDERS</h3>
+          <p id="setup-cli-desc" data-i18n-html="setup.cli.desc">Fazelib wraps the official <code>heartleo/zlib</code> and <code>meurz/annas-archive-cli</code> CLIs. You can install or update them anytime via your terminal:</p>
           <pre class="code-box" id="setup-cli-commands">zlib doctor
 zlib login --domain https://z-lib.gd</pre>
           <div class="card-actions">
-            <button class="ghost-btn" id="btn-open-login-modal">SIGN IN TO Z-LIBRARY</button>
+            <button class="ghost-btn" id="btn-open-login-modal" data-i18n="setup.cli.signIn">SIGN IN TO Z-LIBRARY</button>
           </div>
         </article>
 
         <article class="setup-card wide">
-          <h3>OPEN-SOURCE ATTRIBUTIONS &amp; LICENSES</h3>
-          <p>Fazelib v1.0 stands on the shoulders of these open-source projects:</p>
+          <h3 data-i18n="setup.credits.title">OPEN-SOURCE ATTRIBUTIONS &amp; LICENSES</h3>
+          <p data-i18n="setup.credits.intro">Fazelib v1.0 stands on the shoulders of these open-source projects:</p>
           <ul class="credits-list">
             <li><strong>heartleo/zlib</strong> (MIT License) &mdash; Go CLI &amp; Z-Library search/download/doctor engine: <code>https://github.com/heartleo/zlib</code></li>
             <li><strong>meurz/annas-archive-cli</strong> (MIT License) &mdash; Anna's Archive CLI search, record, and download engine: <code>https://github.com/meurz/annas-archive-cli</code></li>
@@ -313,39 +326,39 @@ zlib login --domain https://z-lib.gd</pre>
   <div class="modal-backdrop hidden" id="login-modal">
     <div class="modal">
       <div class="modal-header">
-        <h2>Z-LIBRARY SIGN IN</h2>
+        <h2 data-i18n="login.title">Z-LIBRARY SIGN IN</h2>
         <button class="icon-btn" id="btn-close-modal">&times;</button>
       </div>
       <div class="modal-body">
         <div class="doctor-box">
           <div class="doctor-row">
-            <span>1. Find a working domain in your region:</span>
-            <button class="ghost-btn" id="btn-modal-doctor">RUN ZLIB DOCTOR</button>
+            <span data-i18n="login.step1">1. Find a working domain in your region:</span>
+            <button class="ghost-btn" id="btn-modal-doctor" data-i18n="login.doctor">RUN ZLIB DOCTOR</button>
           </div>
           <div class="domain-pills" id="doctor-domains"></div>
         </div>
 
         <label class="field">
-          <span>DOMAIN</span>
+          <span data-i18n="login.domain">DOMAIN</span>
           <input type="text" id="login-domain" placeholder="https://z-lib.gd" value="https://z-lib.gd" />
         </label>
         <label class="field">
-          <span>EMAIL</span>
+          <span data-i18n="login.email">EMAIL</span>
           <input type="email" id="login-email" placeholder="you@example.com" />
         </label>
         <label class="field">
-          <span>PASSWORD</span>
+          <span data-i18n="login.password">PASSWORD</span>
           <input type="password" id="login-password" placeholder="••••••••" />
         </label>
         <label class="field">
-          <span>OR NETSCAPE COOKIES FILE (OPTIONAL)</span>
+          <span data-i18n="login.cookies">OR NETSCAPE COOKIES FILE (OPTIONAL)</span>
           <input type="text" id="login-cookies" placeholder="C:\path\to\cookies.txt" />
         </label>
         <div class="modal-status" id="login-status"></div>
       </div>
       <div class="modal-footer">
-        <button class="ghost-btn" id="btn-modal-logout">LOGOUT</button>
-        <button class="cta-btn" id="btn-modal-login">SIGN IN</button>
+        <button class="ghost-btn" id="btn-modal-logout" data-i18n="login.logout">LOGOUT</button>
+        <button class="cta-btn" id="btn-modal-login" data-i18n="login.signIn">SIGN IN</button>
       </div>
     </div>
   </div>

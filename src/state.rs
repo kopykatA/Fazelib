@@ -13,6 +13,14 @@ pub struct ReaderPrefs {
     pub theme: String,
     pub font_size: u32,
     pub flow: String,
+    /// Interface language ("en" or "zh-CN"). Mirrored from the webview so the
+    /// backend can localize the messages it generates itself.
+    #[serde(default = "default_language")]
+    pub language: String,
+}
+
+pub fn default_language() -> String {
+    "en".to_string()
 }
 
 impl Default for ReaderPrefs {
@@ -21,6 +29,7 @@ impl Default for ReaderPrefs {
             theme: "cozy-dark".to_string(),
             font_size: 18,
             flow: "paginated".to_string(),
+            language: default_language(),
         }
     }
 }
@@ -88,6 +97,7 @@ impl StateManager {
         if let Ok(raw) = fs::read_to_string(path) {
             if let Ok(parsed) = serde_json::from_str::<AppStateData>(&raw) {
                 let _ = fs::create_dir_all(&parsed.library_dir);
+                crate::i18n::set_language(&parsed.reader.language);
                 return parsed;
             }
         }
@@ -131,6 +141,24 @@ impl StateManager {
         if let Some(flow) = patch.get("flow").and_then(|v| v.as_str()) {
             guard.reader.flow = flow.to_string();
         }
+        if let Some(language) = patch.get("language").and_then(|v| v.as_str()) {
+            guard.reader.language = language.to_string();
+        }
+        crate::i18n::set_language(&guard.reader.language);
+        Self::save_locked(&self.state_file, &guard);
+        guard.reader.clone()
+    }
+
+    /// Switch the interface language. Accepts "en" or "zh-CN" (any "zh*" maps to
+    /// Simplified Chinese); returns the stored reader prefs.
+    pub fn set_language(&self, language: &str) -> ReaderPrefs {
+        let normalized = if crate::i18n::is_supported(language) {
+            crate::i18n::set_language(language)
+        } else {
+            "en".to_string()
+        };
+        let mut guard = self.data.lock().unwrap();
+        guard.reader.language = normalized;
         Self::save_locked(&self.state_file, &guard);
         guard.reader.clone()
     }

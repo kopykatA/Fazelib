@@ -1,4 +1,20 @@
 import { makeBook } from '/vendor/foliate-js/view.js';
+import {
+  initI18n,
+  setLocale,
+  getLocale,
+  t,
+  onLocaleChange,
+  registerLocale,
+  SUPPORTED_LOCALES,
+} from '/i18n.js';
+import { zhCN } from '/locales/zh-CN.js';
+
+// Register the Simplified Chinese language pack.
+// To add another language: create /locales/<tag>.js the same way, import it here,
+// and add its tag to SUPPORTED_LOCALES in /i18n.js.
+registerLocale('zh-CN', zhCN);
+void SUPPORTED_LOCALES;
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
@@ -85,7 +101,7 @@ async function refreshStatus() {
     const z = await api('/api/zlib/status');
     if (!z.installed) {
       dot.className = 'dot offline';
-      label.textContent = 'ZLIB NOT INSTALLED';
+      label.textContent = t('status.zlibMissing');
       $('#catalog-auth-banner').classList.remove('hidden');
       return;
     }
@@ -94,17 +110,20 @@ async function refreshStatus() {
       dot.className = 'dot online';
       const d = prof.data;
       const left = d.downloads_left ?? d.downloadsLeft ?? d.daily_remaining ?? '';
-      const email = d.email || d.name || 'CONNECTED';
-      label.textContent = left !== '' ? `${email} (${left} left)` : String(email).toUpperCase();
+      const email = d.email || d.name || t('status.connected');
+      label.textContent =
+        left !== ''
+          ? `${email} · ${t('status.left', { n: left })}`
+          : String(email).toUpperCase();
       $('#catalog-auth-banner').classList.add('hidden');
     } else {
       dot.className = 'dot offline';
-      label.textContent = 'SIGN IN';
+      label.textContent = t('status.signIn');
       $('#catalog-auth-banner').classList.remove('hidden');
     }
   } catch {
     dot.className = 'dot offline';
-    label.textContent = 'OFFLINE';
+    label.textContent = t('status.offline');
   }
 }
 
@@ -113,7 +132,7 @@ async function loadLibrary() {
   const res = await api('/api/library');
   if (!res.ok) return;
   state.libraryBooks = res.books || [];
-  $('#library-path-label').textContent = `Library: ${res.library_dir}`;
+  $('#library-path-label').textContent = t('library.pathLabel', { path: res.library_dir });
   renderLibrary();
 }
 
@@ -181,13 +200,13 @@ function renderLibrary() {
     return b.ext === state.libraryFilter;
   });
 
-  $('#library-count-label').textContent = `${filtered.length} book${filtered.length === 1 ? '' : 's'}`;
+  $('#library-count-label').textContent = t('library.countLabel', { n: filtered.length });
 
   if (!filtered.length) {
     grid.innerHTML = `
       <div class="empty-state">
-        <h3>YOUR SHELF IS EMPTY</h3>
-        <p>Search and download books in the <strong>Catalog</strong>, or click <strong>+ IMPORT BOOKS</strong> to add local EPUB/PDF/MOBI files.</p>
+        <h3>${escapeHtml(t('library.empty.title'))}</h3>
+        <p>${t('library.empty.body')}</p>
       </div>`;
     return;
   }
@@ -207,12 +226,12 @@ function renderLibrary() {
               <span class="book-size">${formatBytes(b.size)}</span>
             </div>
             <h3 class="book-title" title="${escapeHtml(b.name)}">${escapeHtml(b.name)}</h3>
-            <p class="book-meta">${pct > 0 ? `${pct}% read` : 'Unread'}</p>
+            <p class="book-meta">${pct > 0 ? escapeHtml(t('library.percentRead', { pct })) : escapeHtml(t('library.unread'))}</p>
             <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
           </div>
           <div class="book-actions">
-            <button class="cta-btn" data-read-id="${escapeHtml(b.id)}">READ NOW</button>
-            <button class="ghost-btn" data-del-id="${escapeHtml(b.id)}" title="Delete file">&times;</button>
+            <button class="cta-btn" data-read-id="${escapeHtml(b.id)}">${escapeHtml(t('library.readNow'))}</button>
+            <button class="ghost-btn" data-del-id="${escapeHtml(b.id)}" title="${escapeHtml(t('library.deleteTitle'))}">&times;</button>
           </div>
         </article>`;
     })
@@ -235,11 +254,11 @@ function renderLibrary() {
     btn.addEventListener('click', async (e) => {
       e.stopPropagation();
       const id = btn.dataset.delId;
-      if (!confirm(`Delete "${id}" from your library folder?`)) return;
+      if (!confirm(t('library.confirmDelete', { name: id }))) return;
       const r = await api('/api/library/delete', { method: 'POST', body: JSON.stringify({ id }) });
       if (r.ok) {
         localStorage.removeItem(getCoverCacheKey(id));
-        toast('Book deleted');
+        toast(t('library.deleted'));
         loadLibrary();
       }
     });
@@ -286,11 +305,11 @@ async function savePreferredLanguages() {
 async function runCatalogSearch() {
   const q = $('#catalog-search-input').value.trim();
   if (!q) {
-    toast('Enter a title, author, or ISBN to search');
+    toast(t('catalog.needQuery'));
     return;
   }
   const grid = $('#catalog-grid');
-  grid.innerHTML = '<div class="empty-state">Searching Z-Library &amp; Anna\'s Archive...</div>';
+  grid.innerHTML = `<div class="empty-state">${escapeHtml(t('catalog.searching'))}</div>`;
 
   const params = new URLSearchParams({
     q,
@@ -308,7 +327,7 @@ async function runCatalogSearch() {
 
 async function runCatalogBrowse(category) {
   const grid = $('#catalog-grid');
-  grid.innerHTML = `<div class="empty-state">Loading ${escapeHtml(category)}...</div>`;
+  grid.innerHTML = `<div class="empty-state">${escapeHtml(t('catalog.loading', { category }))}</div>`;
   const res = await api(`/api/zlib/browse?category=${encodeURIComponent(category)}`);
   handleCatalogResponse(res);
 }
@@ -323,7 +342,7 @@ function renderCatalogBooks() {
   }
 
   if (!list.length) {
-    grid.innerHTML = '<div class="empty-state">No books found for this query/filter.</div>';
+    grid.innerHTML = `<div class="empty-state">${escapeHtml(t('catalog.empty'))}</div>`;
     return;
   }
 
@@ -331,9 +350,9 @@ function renderCatalogBooks() {
     .map((b, idx) => {
       const source = b.source || 'zlib';
       const isAnna = source === 'anna';
-      const sourceLabel = isAnna ? "ANNA'S ARCHIVE" : 'Z-LIBRARY';
-      const title = b.title || b.name || 'Untitled';
-      const rawAuthors = b.author || b.authors || 'Unknown author';
+      const sourceLabel = isAnna ? t('catalog.source.anna') : t('catalog.source.zlib');
+      const title = b.title || b.name || t('common.untitled');
+      const rawAuthors = b.author || b.authors || t('common.unknownAuthor');
       const author = Array.isArray(rawAuthors) ? rawAuthors.join(', ') : String(rawAuthors);
       const ext = (b.extension || b.format || b.ext || 'BOOK').toUpperCase();
       const size = b.filesizeString || b.filesize || b.size || '';
@@ -356,7 +375,7 @@ function renderCatalogBooks() {
         : `<div class="book-cover-wrap"><div class="book-cover-fallback">${escapeHtml(title)}</div></div>`;
 
       const origIdx = state.catalogBooks.indexOf(b);
-      const dlLabel = isAnna ? 'DOWNLOAD (ANNA)' : 'DOWNLOAD (Z-LIB)';
+      const dlLabel = isAnna ? t('catalog.download.anna') : t('catalog.download.zlib');
 
       return `
         <article class="book-card">
@@ -372,7 +391,7 @@ function renderCatalogBooks() {
           </div>
           <div class="book-actions">
             <button class="cta-btn" data-dl-idx="${origIdx}">${dlLabel}</button>
-            ${isAnna ? '' : `<button class="ghost-btn" data-kindle-idx="${origIdx}" title="Download & Send to Kindle">KINDLE</button>`}
+            ${isAnna ? '' : `<button class="ghost-btn" data-kindle-idx="${origIdx}" title="${escapeHtml(t('catalog.kindleTitle'))}">${escapeHtml(t('catalog.kindle'))}</button>`}
           </div>
         </article>`;
     })
@@ -390,7 +409,7 @@ function handleCatalogResponse(res) {
   const grid = $('#catalog-grid');
   if (!res.ok) {
     const errs = [res.zlib?.error, res.anna?.error, res.stderr, res.stdout].filter(Boolean).join(' | ');
-    grid.innerHTML = `<div class="empty-state"><strong>Error:</strong> ${escapeHtml(errs || 'Failed to query libraries')}</div>`;
+    grid.innerHTML = `<div class="empty-state"><strong>${escapeHtml(t('catalog.error'))}</strong> ${escapeHtml(errs || t('catalog.errorGeneric'))}</div>`;
     return;
   }
   const list = extractBooksList(res.books ? res : res.data);
@@ -454,26 +473,26 @@ function startJobsPolling() {
 async function downloadCatalogBook(idx, sendToKindle, btn) {
   const b = state.catalogBooks[idx];
   if (!b) {
-    toast('Missing book data');
+    toast(t('catalog.missingData'));
     return;
   }
   const source = b.source || 'zlib';
-  const title = b.title || b.name || 'book';
+  const title = b.title || b.name || t('common.book');
 
   if (source === 'anna') {
     const md5 = b.md5 || b.id || b.url;
     if (!md5) {
-      toast("Missing Anna's Archive MD5/URL");
+      toast(t('catalog.missingMd5'));
       return;
     }
     const format = b.format || b.extension || b.ext || '';
-    toast(`Downloading "${title}" from Anna's Archive — it will be ready in a while...`, 4500);
+    toast(t('catalog.annaQueued', { title }), 4500);
     const res = await api('/api/anna/download', {
       method: 'POST',
       body: JSON.stringify({ id: String(md5), title, format: String(format) }),
     });
     if (!res.ok) {
-      toast(`Anna's Archive error: ${res.stderr || 'Failed to queue'}`, 5000);
+      toast(t('catalog.annaError', { error: res.stderr || t('catalog.errorGeneric') }), 5000);
       return;
     }
     startJobsPolling();
@@ -481,12 +500,12 @@ async function downloadCatalogBook(idx, sendToKindle, btn) {
   }
 
   if (!b.id) {
-    toast('Missing Z-Library book ID');
+    toast(t('catalog.missingId'));
     return;
   }
   const orig = btn.textContent;
   btn.disabled = true;
-  btn.textContent = 'SAVING FROM Z-LIB...';
+  btn.textContent = t('catalog.saving');
 
   const res = await api('/api/zlib/download', {
     method: 'POST',
@@ -497,11 +516,16 @@ async function downloadCatalogBook(idx, sendToKindle, btn) {
   btn.textContent = orig;
 
   if (!res.ok) {
-    toast(`Z-Library download failed: ${res.stderr || res.stdout || 'Unknown error'}`, 5000);
+    toast(
+      t('catalog.zlibFailed', {
+        error: res.stderr || res.stdout || t('catalog.errorGeneric'),
+      }),
+      5000
+    );
     return;
   }
 
-  toast(`Saved "${title}" from Z-Library to your Library!`);
+  toast(t('catalog.zlibSaved', { title }));
   await loadLibrary();
   refreshStatus();
 }
@@ -509,13 +533,13 @@ async function downloadCatalogBook(idx, sendToKindle, btn) {
 /* -------------------- Terminal -------------------- */
 async function runTerminal(cmd) {
   const out = $('#terminal-output');
-  out.textContent = `$ ${cmd}\nRunning...\n`;
+  out.textContent = `$ ${cmd}\n${t('terminal.running')}\n`;
   const res = await api('/api/zlib/terminal', {
     method: 'POST',
     body: JSON.stringify({ command: cmd }),
   });
   const text = [res.stdout, res.stderr].filter(Boolean).join('\n');
-  out.textContent = `$ ${cmd}\n\n${text || `(exit code ${res.code})`}`;
+  out.textContent = `$ ${cmd}\n\n${text || t('terminal.exitCode', { code: res.code })}`;
   refreshStatus();
 }
 
@@ -569,7 +593,8 @@ async function openBookInReader(book) {
 
   $('#reader-book-title').textContent = book.name;
   $('#reader-theme-select').value = state.readerPrefs.theme;
-  $('#btn-reader-flow').textContent = state.readerPrefs.flow.toUpperCase();
+  $('#btn-reader-flow').textContent =
+    state.readerPrefs.flow === 'scrolled' ? t('reader.flowScrolled') : t('reader.flowPaginated');
   $('#reader-progress').value = String(book.progress || 0);
   $('#reader-progress-label').textContent = `${Math.round((book.progress || 0) * 100)}%`;
 
@@ -610,7 +635,7 @@ async function openBookInReader(book) {
         const li = document.createElement('li');
         const btn = document.createElement('button');
         btn.style.paddingLeft = `${8 + depth * 14}px`;
-        btn.textContent = item.label || 'Section';
+        btn.textContent = item.label || t('reader.section');
         btn.addEventListener('click', () => {
           view.goTo(item.href);
           $('#reader-toc-drawer').classList.add('hidden');
@@ -642,7 +667,7 @@ async function openBookInReader(book) {
     applyReaderTheme();
   } catch (err) {
     console.error('Reader open error:', err);
-    toast(`Could not open book: ${err.message || err}`, 5000);
+    toast(t('reader.openFailed', { error: err.message || err }), 5000);
   }
 }
 
@@ -655,12 +680,10 @@ function applyPlatformCopy(os) {
 
   if (os === 'linux') {
     if (desc) {
-      desc.innerHTML =
-        'Installs <code>fazelib</code> to <code>~/.local/bin</code>, installs <code>heartleo/zlib</code> &amp; <code>anna</code> CLIs to <code>~/.local/bin</code>, and creates an XDG application launcher (<code>~/.local/share/applications/fazelib.desktop</code>).';
+      desc.innerHTML = t('setup.desc.linux');
     }
     if (cliDesc) {
-      cliDesc.innerHTML =
-        'Fazelib wraps the official <code>heartleo/zlib</code> and <code>meurz/annas-archive-cli</code> CLIs. You can install or update them anytime in a Linux shell:';
+      cliDesc.innerHTML = t('setup.cliDesc.linux');
     }
     if (cliCmds) {
       cliCmds.textContent = [
@@ -672,16 +695,14 @@ function applyPlatformCopy(os) {
     }
     if (termPreset) {
       termPreset.dataset.cmd = 'install-zlib';
-      termPreset.textContent = 'install zlib CLI (Linux)';
+      termPreset.textContent = t('setup.preset.linux');
     }
   } else if (os === 'macos') {
     if (desc) {
-      desc.innerHTML =
-        'Links <code>Fazelib.app</code> to your Desktop and ensures <code>heartleo/zlib</code> (via Homebrew) and <code>anna</code> CLIs are installed.';
+      desc.innerHTML = t('setup.desc.macos');
     }
     if (cliDesc) {
-      cliDesc.innerHTML =
-        'Fazelib wraps the official <code>heartleo/zlib</code> and <code>meurz/annas-archive-cli</code> CLIs. You can install or update them anytime via Terminal:';
+      cliDesc.innerHTML = t('setup.cliDesc.macos');
     }
     if (cliCmds) {
       cliCmds.textContent = [
@@ -693,16 +714,14 @@ function applyPlatformCopy(os) {
     }
     if (termPreset) {
       termPreset.dataset.cmd = 'brew install heartleo/tap/zlib-cli';
-      termPreset.textContent = 'brew install zlib-cli';
+      termPreset.textContent = t('setup.preset.macos');
     }
   } else {
     if (desc) {
-      desc.innerHTML =
-        'Installs <code>Fazelib.exe</code> to <code>%LOCALAPPDATA%\\Fazelib</code>, ensures <code>heartleo.zlib</code> is installed via <code>winget</code>, and creates a Desktop &amp; Start Menu shortcut.';
+      desc.innerHTML = t('setup.desc.win');
     }
     if (cliDesc) {
-      cliDesc.innerHTML =
-        'Fazelib wraps the official <code>heartleo/zlib</code> CLI. You can install or update it anytime via PowerShell or the Terminal tab:';
+      cliDesc.innerHTML = t('setup.cliDesc.win');
     }
     if (cliCmds) {
       cliCmds.textContent = [
@@ -713,7 +732,7 @@ function applyPlatformCopy(os) {
     }
     if (termPreset) {
       termPreset.dataset.cmd = 'winget install --id heartleo.zlib --exact';
-      termPreset.textContent = 'winget install heartleo.zlib';
+      termPreset.textContent = t('setup.preset.win');
     }
   }
 }
@@ -726,20 +745,35 @@ async function loadInstallerStatus() {
   ]);
   const i = inst.installer || {};
   applyPlatformCopy(i.os || 'unknown');
+  const yesNo = (flag, yesKey, noKey) => (flag ? t(yesKey) : t(noKey));
   $('#installer-status-box').textContent = [
-    `OS: ${i.os || 'unknown'}`,
-    `App Executable: ${i.current_executable || ''}`,
-    `Installed Copy: ${i.installed_exe_exists ? 'Yes' : 'Not yet'} (${i.install_dir || ''})`,
-    `Desktop Launcher: ${i.desktop_shortcut_exists ? 'Created' : 'Not yet'} (${i.desktop_shortcut_path || ''})`,
-    `zlib CLI: ${z.installed ? `${z.version} (${z.path})` : 'Not installed'}`,
-    `anna CLI: ${a.installed ? `${a.version} (${a.path})` : 'Not installed'}`,
+    t('setup.status.os', { value: i.os || 'unknown' }),
+    t('setup.status.exe', { value: i.current_executable || '' }),
+    t('setup.status.installed', {
+      value: yesNo(i.installed_exe_exists, 'setup.status.yes', 'setup.status.notYet'),
+      dir: i.install_dir || '',
+    }),
+    t('setup.status.shortcut', {
+      value: yesNo(i.desktop_shortcut_exists, 'setup.status.created', 'setup.status.notYet'),
+      path: i.desktop_shortcut_path || '',
+    }),
+    t('setup.status.zlib', {
+      value: z.installed
+        ? `${z.version} (${z.path})`
+        : t('setup.status.notInstalled'),
+    }),
+    t('setup.status.anna', {
+      value: a.installed
+        ? `${a.version} (${a.path})`
+        : t('setup.status.notInstalled'),
+    }),
   ].join('\n');
 }
 
 async function runInstaller(installZlib = true, createShortcut = true) {
   const log = $('#installer-log');
   log.classList.remove('hidden');
-  log.textContent = 'Running installation steps...\n';
+  log.textContent = t('setup.running') + '\n';
   const res = await api('/api/installer/run', {
     method: 'POST',
     body: JSON.stringify({ install_zlib: installZlib, create_shortcut: createShortcut }),
@@ -747,7 +781,7 @@ async function runInstaller(installZlib = true, createShortcut = true) {
   log.textContent = (res.steps || [])
     .map((s) => `[${s.ok ? 'OK' : 'ERR'}] ${s.step}: ${s.detail}`)
     .join('\n');
-  toast(res.ok ? 'Installation & shortcut complete!' : 'Completed with warnings (see log)');
+  toast(res.ok ? t('setup.done') : t('setup.doneWarn'));
   loadInstallerStatus();
   refreshStatus();
 }
@@ -763,12 +797,12 @@ function closeLoginModal() {
 
 async function runDoctorInModal() {
   const box = $('#doctor-domains');
-  box.innerHTML = '<span style="font-size:12px;color:#9a968e">Checking working Z-Library mirrors...</span>';
+  box.innerHTML = `<span style="font-size:12px;color:#9a968e">${escapeHtml(t('login.checkingMirrors'))}</span>`;
   const res = await api('/api/zlib/doctor', { method: 'POST', body: JSON.stringify({}) });
   box.innerHTML = '';
   const items = Array.isArray(res.data) ? res.data : res.data?.domains || [];
   if (!items.length) {
-    box.innerHTML = `<span style="font-size:12px;color:#ff471a">${escapeHtml(res.stderr || res.stdout || 'No working domains found')}</span>`;
+    box.innerHTML = `<span style="font-size:12px;color:#ff471a">${escapeHtml(res.stderr || res.stdout || t('login.noDomains'))}</span>`;
     return;
   }
   for (const item of items) {
@@ -780,10 +814,55 @@ async function runDoctorInModal() {
     pill.textContent = url;
     pill.addEventListener('click', () => {
       $('#login-domain').value = url;
-      toast(`Selected ${url}`);
+      toast(t('login.selected', { url }));
     });
     box.appendChild(pill);
   }
+}
+
+/* -------------------- Interface Language -------------------- */
+const LOCALE_LABELS = { en: 'English', 'zh-CN': '简体中文' };
+
+function updateLanguageUi() {
+  const locale = getLocale();
+  const toggle = $('#lang-toggle-label');
+  if (toggle) toggle.textContent = locale === 'zh-CN' ? 'EN' : '中文';
+  const status = $('#locale-status');
+  if (status) {
+    status.textContent = t('lang.current', {
+      name: LOCALE_LABELS[locale] || locale,
+    });
+  }
+  document.querySelectorAll('[data-locale-option]').forEach((b) => {
+    b.classList.toggle('active', b.dataset.localeOption === locale);
+  });
+}
+
+async function changeLocale(locale) {
+  setLocale(locale);
+  updateLanguageUi();
+  // Re-render everything that is generated in script rather than markup.
+  renderLibrary();
+  if (state.catalogBooks.length) renderCatalogBooks();
+  renderPreferredLanguages();
+  loadInstallerStatus();
+  refreshStatus();
+  if (state.currentBook) {
+    $('#reader-book-title').textContent = state.currentBook.name;
+  }
+}
+
+function setupLanguageControls() {
+  $$('[data-locale-option]').forEach((btn) => {
+    btn.addEventListener('click', () => changeLocale(btn.dataset.localeOption));
+  });
+  const toggle = $('#btn-lang-toggle');
+  if (toggle) {
+    toggle.addEventListener('click', () => {
+      changeLocale(getLocale() === 'zh-CN' ? 'en' : 'zh-CN');
+    });
+  }
+  onLocaleChange(() => updateLanguageUi());
 }
 
 /* -------------------- Init & Events -------------------- */
@@ -793,6 +872,12 @@ async function init() {
   if (st.ok && st.state?.reader) {
     state.readerPrefs = { ...state.readerPrefs, ...st.state.reader };
   }
+
+  // Interface language: saved preference wins, otherwise follow the OS locale.
+  const savedLocale = localStorage.getItem('fazelib_locale');
+  const backendLocale = st.ok ? st.state?.reader?.language : undefined;
+  initI18n(savedLocale || backendLocale || undefined);
+  updateLanguageUi();
   if (st.ok && Array.isArray(st.state?.preferred_languages)) {
     state.preferredLanguages = st.state.preferred_languages;
   }
@@ -819,6 +904,8 @@ async function init() {
       }
     });
   });
+
+  setupLanguageControls();
 
   // Navigation
   $$('[data-view]').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.view)));
@@ -866,10 +953,10 @@ async function init() {
       } catch {}
     }
     if (added > 0) {
-      toast(`Added ${added} book${added === 1 ? '' : 's'} to your Library!`);
+      toast(t('library.addedMany', { n: added }));
       loadLibrary();
     } else {
-      toast('No supported e-books found in dropped files (.epub, .pdf, .mobi, .azw3, .fb2, .cbz)');
+      toast(t('library.noSupported'));
     }
   });
   $('#library-search').addEventListener('input', (e) => {
@@ -887,7 +974,7 @@ async function init() {
   $('#btn-import-books').addEventListener('click', async () => {
     const r = await api('/api/library/import', { method: 'POST', body: '{}' });
     if (r.imported?.length) {
-      toast(`Imported ${r.imported.length} book(s)`);
+      toast(t('library.importedMany', { n: r.imported.length }));
       loadLibrary();
     }
   });
@@ -982,7 +1069,8 @@ async function init() {
   });
   $('#btn-reader-flow').addEventListener('click', () => {
     state.readerPrefs.flow = state.readerPrefs.flow === 'paginated' ? 'scrolled' : 'paginated';
-    $('#btn-reader-flow').textContent = state.readerPrefs.flow.toUpperCase();
+    $('#btn-reader-flow').textContent =
+      state.readerPrefs.flow === 'scrolled' ? t('reader.flowScrolled') : t('reader.flowPaginated');
     applyReaderTheme();
     saveReaderPrefs();
   });
@@ -1013,7 +1101,7 @@ async function init() {
   $('#btn-close-modal').addEventListener('click', closeLoginModal);
   $('#btn-modal-doctor').addEventListener('click', runDoctorInModal);
   $('#btn-modal-login').addEventListener('click', async () => {
-    $('#login-status').textContent = 'Signing in...';
+    $('#login-status').textContent = t('login.signingIn');
     const res = await api('/api/zlib/login', {
       method: 'POST',
       body: JSON.stringify({
@@ -1024,17 +1112,17 @@ async function init() {
       }),
     });
     if (res.ok) {
-      $('#login-status').textContent = 'Signed in!';
+      $('#login-status').textContent = t('login.signedIn');
       closeLoginModal();
       refreshStatus();
-      toast('Signed in to Z-Library');
+      toast(t('login.ok'));
     } else {
-      $('#login-status').textContent = res.stderr || res.stdout || 'Login failed';
+      $('#login-status').textContent = res.stderr || res.stdout || t('login.failed');
     }
   });
   $('#btn-modal-logout').addEventListener('click', async () => {
     await api('/api/zlib/logout', { method: 'POST', body: '{}' });
-    $('#login-status').textContent = 'Logged out';
+    $('#login-status').textContent = t('login.loggedOut');
     refreshStatus();
   });
 
@@ -1042,3 +1130,7 @@ async function init() {
 }
 
 init();
+
+// Exposed for tooling/debugging: lets a test harness drive the locale.
+window.__fazelibSetLocale = (locale) => changeLocale(locale);
+window.__fazelibGetLocale = () => getLocale();

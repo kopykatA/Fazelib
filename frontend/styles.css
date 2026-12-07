@@ -1059,3 +1059,61 @@ body.in-reader .app-shell {
   z-index: 60;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
 }
+/* Interface language selector */
+.locale-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.locale-btn {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-family: var(--display);
+  font-size: 14px;
+  letter-spacing: 0.05em;
+  padding: 8px 18px;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: all 0.15s ease;
+}
+
+.locale-btn:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.locale-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #111111;
+  font-weight: 800;
+}
+
+#locale-status {
+  color: var(--muted);
+  font-family: var(--sans);
+}
+
+/* Chinese text needs a CJK-friendly stack: Bahnschrift Condensed has no glyphs. */
+html[lang="zh-CN"] {
+  --display: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB",
+    "Noto Sans SC", "Source Han Sans SC", "Segoe UI", sans-serif;
+  --sans: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB",
+    "Noto Sans SC", "Segoe UI", sans-serif;
+}
+
+html[lang="zh-CN"] .hero-title {
+  font-size: clamp(52px, 7vw, 96px);
+  letter-spacing: 0.02em;
+}
+
+html[lang="zh-CN"] .nav-btn,
+html[lang="zh-CN"] .tab-btn,
+html[lang="zh-CN"] .cta-btn,
+html[lang="zh-CN"] .ghost-btn,
+html[lang="zh-CN"] .locale-btn {
+  letter-spacing: 0.02em;
+}
